@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+:root {
+  --foreground-rgb: 0, 0, 0;
+  --background-start-rgb: 255, 255, 255;
+  --background-end-rgb: 255, 255, 255;
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: white;
+  font-family: 'Inter', sans-serif;
+}
+
+@layer base {
+  h1 { @apply text-4xl font-bold tracking-tight mb-8; }
+  h2 { @apply text-2xl font-semibold tracking-tight mt-12 mb-4 pb-2 border-b border-gray-100; }
+  h3 { @apply text-xl font-semibold tracking-tight mt-8 mb-4; }
+  p { @apply leading-7 text-gray-600 mb-4; }
+  ul { @apply list-disc list-inside mb-4 space-y-2 text-gray-600; }
+  ol { @apply list-decimal list-inside mb-4 space-y-2 text-gray-600; }
+  code { @apply font-mono text-sm; }
+  pre { @apply p-4 rounded-lg overflow-x-auto my-6; }
+  blockquote { @apply border-l-4 border-gray-200 pl-4 italic text-gray-700 my-6; }
+  table { @apply w-full border-collapse my-8 text-sm; }
+  th { @apply border-b border-gray-200 py-2 px-4 text-left font-semibold text-gray-900; }
+  td { @apply border-b border-gray-50 py-2 px-4 text-gray-600; }
+}
+
+.prose pre code {
+  @apply bg-transparent p-0 text-gray-300;
+}
