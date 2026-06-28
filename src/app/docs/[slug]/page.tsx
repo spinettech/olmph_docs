@@ -1,39 +1,75 @@
-import { getDocBySlug, getDocsList } from '@/lib/docs';
+import { getDocBySlug, getDocsList, getGroupedDocs } from '@/lib/docs';
 import Sidebar from '@/components/Sidebar';
 import MarkdownRenderer from '@/components/MarkdownRenderer';
 import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export async function generateStaticParams() {
-  const docs = getDocsList();
-  return docs.map((doc) => ({
-    slug: doc.slug,
-  }));
+  return getDocsList().map((doc) => ({ slug: doc.slug }));
 }
 
-export default async function DocPage({ params }: { params: { slug: string } }) {
-  const { slug } = params;
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
   const doc = getDocBySlug(slug);
+  if (!doc) return {};
+  return { title: doc.label };
+}
 
-  if (!doc) {
-    notFound();
-  }
+export default async function DocPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const doc = getDocBySlug(slug);
+  if (!doc) notFound();
+
+  const all = getDocsList();
+  const idx = all.findIndex((d) => d.slug === slug);
+  const prev = idx > 0 ? all[idx - 1] : null;
+  const next = idx < all.length - 1 ? all[idx + 1] : null;
 
   return (
     <div className="flex">
-      <Sidebar currentSlug={slug} />
-      <main className="flex-1 min-w-0 py-12 px-6 md:px-12 lg:px-24">
-        <div className="max-w-3xl">
-          <div className="mb-4 flex items-center gap-2 text-sm text-gray-500">
-            <span>Docs</span>
-            <span>/</span>
-            <span className="text-gray-900 font-medium">{doc.title}</span>
-          </div>
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900 mb-8">{doc.title}</h1>
-          <MarkdownRenderer content={doc.content} />
-          
-          <div className="mt-16 pt-8 border-t border-gray-200 flex justify-between text-sm">
-            <span className="text-gray-500">Last updated recently</span>
-            <a href="#" className="text-blue-600 hover:underline">Edit this page on GitHub</a>
+      <Sidebar groups={getGroupedDocs()} currentSlug={slug} />
+      <main className="flex-1 min-w-0">
+        {/* Top breadcrumb bar */}
+        <div className="sticky top-16 z-10 bg-white/80 backdrop-blur border-b border-gray-100 px-8 md:px-12 py-3 flex items-center gap-2 text-sm text-gray-500">
+          <Link href="/" className="hover:text-gray-900 transition-colors">Docs</Link>
+          <ChevronRight className="w-3.5 h-3.5 text-gray-300" />
+          <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">{doc!.section}</span>
+          <ChevronRight className="w-3.5 h-3.5 text-gray-300" />
+          <span className="text-gray-800 font-medium">{doc!.label}</span>
+        </div>
+
+        <div className="px-8 md:px-12 lg:px-20 py-12 max-w-4xl">
+          <MarkdownRenderer content={doc!.content} />
+
+          {/* Prev / Next navigation */}
+          <div className="mt-16 pt-8 border-t border-gray-100 flex justify-between gap-4">
+            {prev ? (
+              <Link
+                href={`/docs/${prev.slug}`}
+                className="flex items-center gap-3 group p-4 border border-gray-200 rounded-xl hover:border-gray-400 transition-all max-w-xs"
+              >
+                <ChevronLeft className="w-4 h-4 text-gray-400 group-hover:text-gray-700 shrink-0 transition-colors" />
+                <div>
+                  <div className="text-xs text-gray-400 mb-0.5">Previous</div>
+                  <div className="text-sm font-semibold text-gray-800">{prev.label}</div>
+                </div>
+              </Link>
+            ) : <div />}
+
+            {next ? (
+              <Link
+                href={`/docs/${next.slug}`}
+                className="flex items-center gap-3 group p-4 border border-gray-200 rounded-xl hover:border-gray-400 transition-all text-right max-w-xs ml-auto"
+              >
+                <div>
+                  <div className="text-xs text-gray-400 mb-0.5">Next</div>
+                  <div className="text-sm font-semibold text-gray-800">{next.label}</div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-gray-700 shrink-0 transition-colors" />
+              </Link>
+            ) : <div />}
           </div>
         </div>
       </main>
